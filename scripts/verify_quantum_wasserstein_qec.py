@@ -127,8 +127,8 @@ def exact_trace_norm(mat: sp.Matrix) -> sp.Expr:
 
 def verify_theorem_2_2_qec_codes() -> Dict[str, object]:
     """Verify Theorem 2.2 on [[4,2,2]] (even delta=2) and [[5,1,3]] (odd delta=3):
-    exact primal-dual W1 equality W1(|0_L>, |1_L>) = delta, plus exact error-ball
-    projector monotonicity Q_r <= A_r^(i) <= Q_{r+1} and orthogonality.
+    exact primal-dual W1 equality W1 = delta, support-lift idempotency and orthogonality,
+    and exact single-site Lipschitz bounds ||H - H^(i) otimes I_i||_op <= 1/2.
     """
     # --- Part A: [[4,2,2]] code (16x16, even distance delta = 2) ---
     # Logical basis states in C^2^{otimes 4}:
@@ -293,8 +293,9 @@ def verify_theorem_2_2_qec_codes() -> Dict[str, object]:
 
 def verify_theorem_3_1_krylov_stabilizer_and_w3() -> Dict[str, object]:
     """Verify Theorem 3.1:
-    (a)-(b) Exact stabilizer syndrome-weight averages for graph states P_3, P_4, C_4,
-            K_{1,3}, C_5 = AME(5,2), P_5, K_{1,4} and AME(4,3) = [[4,0,3]]_3.
+    (a)-(b) Exact stabilizer syndrome-weight averages across all 7 LC equivalence classes
+            of connected graph states on n in {3,4,5} qubits (P_3, P_4, C_4, K_{1,3},
+            C_5 = AME(5,2), P_5, fork tree T_5, K_{1,4}) and AME(4,3) = [[4,0,3]]_3.
     (d) Exact primal = dual = (11 + sqrt(33))/16 for W_1(|W_3>, I_8/8) > 1.
     """
     # --- Part A: Exact F_2 syndrome-weight averages for all 7 graph states ---
@@ -352,6 +353,7 @@ def verify_theorem_3_1_krylov_stabilizer_and_w3() -> Dict[str, object]:
         "K13": (4, [(0, 1), (0, 2), (0, 3)], _rat(21, 16)),
         "C5_AME52": (5, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)], _rat(3, 2)),
         "P5": (5, [(0, 1), (1, 2), (2, 3), (3, 4)], _rat(49, 32)),
+        "T5_fork": (5, [(0, 1), (1, 2), (1, 3), (3, 4)], _rat(25, 16)),
         "K14": (5, [(0, 1), (0, 2), (0, 3), (0, 4)], _rat(51, 32)),
     }
     graph_results: Dict[str, sp.Rational] = {}
@@ -547,8 +549,8 @@ def verify_theorem_3_1_krylov_stabilizer_and_w3() -> Dict[str, object]:
 
 
 def verify_theorem_4_1_ghz_coherence() -> Dict[str, sp.Rational]:
-    """Verify Theorem 4.1 exact dual operators H and closed-form values on GHZ_{n,d}
-    for (d,n) in {(2,2), (2,3), (2,4), (3,2)}, plus exact corner-block primal surplus."""
+    """Verify Theorem 4.1 exact dual operators H, Lipschitz bounds, dual objectives,
+    and d = 2 closed forms on GHZ_{n,d} for (d,n) in {(2,2), (2,3), (2,4), (3,2)}."""
     results: Dict[str, sp.Rational] = {}
     for d, n in [(2, 2), (2, 3), (2, 4), (3, 2)]:
         N = d**n

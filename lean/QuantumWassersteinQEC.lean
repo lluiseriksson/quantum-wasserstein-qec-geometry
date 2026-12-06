@@ -42,8 +42,7 @@ def QuadInt.isPos {D : Int} (x : QuadInt D) : Prop :=
 
 /-- Exact telescoping operator-order sum for odd Knill-Laflamme distance `δ = 2t + 1`:
     for any monotone chain `q 0 ≤ a 0 ≤ q 1 ≤ … ≤ a (t-1) ≤ q t`,
-    `2 * ((∑_{r<t} q r) + q t / 2 - ∑_{r<t} a r)` lies in `[-q t, +q t]`,
-    and the dual objective weight on orthogonal supports sums to `2t + 1`. -/
+    `2 * ((∑_{r<t} q r) + q t / 2 - ∑_{r<t} a r)` lies in `[-q t, +q t]`. -/
 theorem telescoping_odd_distance_bound (t : Nat) (q a : Nat → Int)
     (h_qa : ∀ r, r < t → q r ≤ a r)
     (h_aq : ∀ r, r < t → a r ≤ q (r + 1))

@@ -31,6 +31,7 @@ def test_theorem_3_1_krylov_stabilizer_ame43_w3() -> None:
     assert res["ame43_w1"] == sp.Rational(128, 81)
     assert sp.simplify(res["w3_exact"] - (sp.Integer(11) + sp.sqrt(33)) * sp.Rational(1, 16)) == 0
     assert res["graph_states"]["C5_AME52"] == sp.Rational(3, 2)
+    assert res["graph_states"]["T5_fork"] == sp.Rational(25, 16)
     assert res["graph_states"]["K14"] == sp.Rational(51, 32)
 
 
