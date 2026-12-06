@@ -104,7 +104,7 @@ Thm.~\ref{thm:contraction} & $\eta_{W_1}(\bigotimes_i \Phi_i) \le \max_i \eta_{\
 
 \subsection{Preliminaries and Notation}
 
-Let $\mathcal{H} = (\mathbb{C}^d)^{\otimes n}$ with $d\ge 2$ and $n\ge 1$, and denote by $\mathcal{O}_n$ the real vector space of Hermitian operators on $\mathcal{H}$ and by $\mathcal{O}_n^0 := \{X\in\mathcal{O}_n : \tr(X)=0\}$ the traceless subspace.
+Let $\mathcal{H} = (\mathbb{C}^d)^{\otimes n}$ with $d\ge 2$ and $n\ge 1$, and denote by $\mathcal{O}_n$ the real vector space of Hermitian operators on $\mathcal{H}$, by $\mathcal{O}_n^0 := \{X\in\mathcal{O}_n : \tr(X)=0\}$ the traceless subspace, and by $\mathcal{D}(\mathcal{H}) := \{\rho\in\mathcal{O}_n : \rho\succeq 0,\,\tr(\rho)=1\}$ the set of density operators.
 For each site $i\in\{1,\dots,n\}$, $\tr_i : \mathcal{L}(\mathcal{H})\to\mathcal{L}(\mathcal{H}_{\setminus i})$ denotes the partial trace over the $i$-th qudit, where $\mathcal{H}_{\setminus i} = (\mathbb{C}^d)^{\otimes(n-1)}$.
 We write $A\preceq B$ for the L\"owner positive semidefinite order, $\|A\|_1 := \tr\sqrt{A^*A}$ for the trace norm, and $\|A\|_\op$ for the operator (spectral) norm.
 
@@ -123,6 +123,7 @@ By strong semidefinite duality~\cite[Prop.~4]{DePalma2021},
 \|X\|_{W_1} \;=\; \max\bigl\{ \tr(HX) \;:\; H\in\mathcal{O}_n,\; \|H\|_L \le 1 \bigr\}.
 \end{equation}
 For density matrices $\rho,\sigma$ (or pure states $\ket{\psi},\ket{\phi}$ identified with $\ketbra{\psi}{\psi},\ketbra{\phi}{\phi}$), we write $W_1(\rho,\sigma):=\|\rho-\sigma\|_{W_1}$.
+Equations~\eqref{eq:w1-primal}--\eqref{eq:w1-dual} extend verbatim to heterogeneous multipartite Hilbert spaces $\mathbb{C}^{d_1}\otimes\cdots\otimes\mathbb{C}^{d_n}$ (in particular bipartite systems $\mathbb{C}^d\otimes\mathbb{C}^m$ in Section~\ref{sec:contraction}).
 \end{definition}
 
 Note two elementary facts used repeatedly below:
@@ -133,7 +134,7 @@ For any operator $E\in\mathcal{L}(\mathcal{H})$, we say $E$ has \emph{weight at 
 \section{Universal Quantum Error-Correcting Code \texorpdfstring{$W_1$}{W1}-Distance Law}\label{sec:qec}
 
 Let $\mathcal{C}\subseteq (\mathbb{C}^d)^{\otimes n}$ be a quantum error-correcting code with orthogonal projector $P_{\mathcal{C}}$ ($\dim\mathcal{C}\ge 2$).
-Recall the Knill--Laflamme condition~\cite{Knill1997}: $\mathcal{C}$ has \emph{distance} $\delta\ge 1$ if and only if for every operator $K\in\mathcal{L}(\mathcal{H})$ with $\wt(K) < \delta$, there exists a scalar $c(K)\in\mathbb{C}$ such that
+Recall the Knill--Laflamme condition~\cite{Knill1997}: $\mathcal{C}$ has \emph{distance at least $\delta\ge 1$} if and only if for every operator $K\in\mathcal{L}(\mathcal{H})$ with $\wt(K) < \delta$, there exists a scalar $c(K)\in\mathbb{C}$ such that
 \begin{equation}\label{eq:kl}
 P_{\mathcal{C}} K P_{\mathcal{C}} \;=\; c(K)\,P_{\mathcal{C}}.
 \end{equation}
@@ -158,7 +159,7 @@ Q_r \;\preceq\; A_r^{(i)} \;\preceq\; Q_{r+1}.
 
 \begin{proof}
 Fix $r\ge 0$ and site $i$.
-For any $\ket{\chi}\in\mathcal{V}_r$, expand $\ket{\chi}=\sum_{a=0}^{d-1}\ket{\phi_a}_{\setminus i}\otimes\ket{a}_i$.
+For any unit vector $\ket{\chi}\in\mathcal{V}_r$, expand $\ket{\chi}=\sum_{a=0}^{d-1}\ket{\phi_a}_{\setminus i}\otimes\ket{a}_i$.
 Then $\tr_i(\ketbra{\chi}{\chi})=\sum_{a=0}^{d-1}\ketbra{\phi_a}{\phi_a}\preceq \tr_i(Q_r)$, so every $\ket{\phi_a}\in\supp(\tr_i(Q_r))=\mathcal{S}_r^{(i)}$, whence $\ket{\chi}\in\mathcal{S}_r^{(i)}\otimes\mathbb{C}^d_i=\ran(A_r^{(i)})$.
 Thus $Q_r\preceq A_r^{(i)}$.
 
@@ -254,7 +255,7 @@ Each increment $X^{(i_m)} := \ketbra{\chi_m}{\chi_m} - \ketbra{\chi_{m-1}}{\chi_
 Thus $W_1(\ket{\psi},\ket{\phi})\le \frac{1}{2}\sum_{m=1}^\delta \|X^{(i_m)}\|_1 \le \delta$, matching part~(a).
 \end{proof}
 
-As concrete realizations of both parities, the four-qubit error-detecting code $[[4,2,2]]$ (even $\delta=2$) and the five-qubit perfect code $[[5,1,3]]$~\cite{Laflamme1996,Gottesman1997} (odd $\delta=3$) admit weight-$\delta$ logical Pauli operators ($I\otimes I\otimes X\otimes X$ and $I\otimes Y\otimes Y\otimes I\otimes X$, respectively), achieving exact saturation $W_1(\ket{0_L},\ket{1_L})=2$ and $W_1(\ket{0_L},\ket{1_L})=3$ (verified on the full $16\times 16$ and $32\times 32$ exact symbolic matrices in Section~\ref{sec:verification}).
+As concrete realizations of both parities, the four-qubit error-detecting code $[[4,2,2]]$ (even $\delta=2$, on logical states $\ket{00_L},\ket{10_L}$) and the five-qubit perfect code $[[5,1,3]]$~\cite{Laflamme1996,Gottesman1997} (odd $\delta=3$, on $\ket{0_L},\ket{1_L}$) admit weight-$\delta$ logical Pauli operators ($I\otimes I\otimes X\otimes X$ and $I\otimes Y\otimes Y\otimes I\otimes X$, respectively), achieving exact saturation $W_1=2$ and $W_1=3$ (verified on the full $16\times 16$ and $32\times 32$ exact symbolic matrices in Section~\ref{sec:verification}).
 
 \begin{corollary}[Noisy quantum memory $W_1$-separation]\label{cor:noisy-memory}
 Let $\mathcal{C}\subseteq(\mathbb{C}^d)^{\otimes n}$ have Knill--Laflamme distance $\delta\ge 1$, and let $\mathcal{N}=\bigotimes_{i=1}^n\mathcal{N}_i$ be any product CPTP noise channel with single-site displacement parameters
@@ -339,7 +340,8 @@ For $n=4$ and $d=3$, the state-independent Hamming-ball bound~\eqref{eq:krylov-b
 \[
 W_1\!\left(\ket{\psi},\,\frac{I_{81}}{81}\right) \;\ge\; \frac{(81-1)+(81-33)}{81} \;=\; \frac{128}{81} \qquad\forall\,\ket{\psi}\in(\mathbb{C}^3)^{\otimes 4}.
 \]
-The four-qutrit stabilizer state $\AME(4,3)=[[4,0,3]]_3$~\cite{Helwig2012} (generated over $\mathbb{F}_3$ by $X_1X_2X_3$, $X_2X_3^2X_4$, $Z_1Z_2Z_3$, and $Z_2Z_3^2Z_4$) has distance $\delta=3$, so all $32$ single-qutrit non-identity Paulis map $\ket{\AME(4,3)}$ to $32$ distinct syndromes, giving $\dim\mathcal{V}_1=33$ and $\dim\mathcal{V}_2=81$ (all $81$ syndromes have weight $\le 2$).
+The four-qutrit stabilizer state $\AME(4,3)=[[4,0,3]]_3$~\cite{Helwig2012} (generated over $\mathbb{F}_3$ by $X_1X_2X_3$, $X_2X_3^2X_4$, $Z_1Z_2Z_3$, and $Z_2Z_3^2Z_4$) has distance $\delta=3$, so all $32$ single-qutrit non-identity Paulis map $\ket{\AME(4,3)}$ to $32$ distinct syndromes, giving $\dim\mathcal{V}_1=33$.
+Moreover, restricting the check matrix $H_X=H_Z=\bigl(\begin{smallmatrix}1&1&1&0\\0&1&2&1\end{smallmatrix}\bigr)$ to sites $\{1,2\}$ yields the invertible block $\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$ over $\mathbb{F}_3$, so every syndrome $(s_X,s_Z)\in\mathbb{F}_3^4$ is realized by a Pauli supported on $\{1,2\}$ (weight $\le 2$), whence $\dim\mathcal{V}_2=81$.
 By part~(b), $W_1(\ket{\AME(4,3)}, I_{81}/81)=\frac{128}{81}$, saturating the universal lower bound.
 
 \emph{Part (d).}
@@ -384,7 +386,13 @@ Set
 X^{(0)} \;:=\; -\alpha_0\ketbra{000}{000} + \beta_1^+\ketbra{W_3}{W_3} - \beta_1^-\ketbra{u_1^-}{u_1^-} + \beta_2^+ P_2^+ - \beta_2^- P_2^- - \alpha_3\ketbra{111}{111},
 \]
 and let $X^{(1)},X^{(2)}$ be obtained from $X^{(0)}$ by permuting site $0$ to sites $1$ and $2$, respectively.
-Direct entrywise evaluation confirms $\tr_0(X^{(0)})=0$ (and hence $\tr_i(X^{(i)})=0$ for $i=0,1,2$) and $X^{(0)}+X^{(1)}+X^{(2)} = \ketbra{W_3}{W_3} - \frac{I_8}{8}$.
+In the bases $\{\ket{1,00},\ket{0,\Psi^+}\}$ and $\{\ket{0,11},\ket{1,\Psi^+}\}$, the two $2\times 2$ blocks of $X^{(0)}$ simplify to purely rational-radical matrices
+\[
+\beta_1^+\ketbra{W_3}{W_3}-\beta_1^-\ketbra{u_1^-}{u_1^-} = \begin{pmatrix} \frac{1}{24} & \frac{\sqrt{2}}{8} \\ \frac{\sqrt{2}}{8} & \frac{1}{6}\end{pmatrix},
+\qquad
+\beta_2^+ P_2^+ - \beta_2^- P_2^- = \begin{pmatrix} \frac{1}{24} & \frac{\sqrt{2}}{24} \\ \frac{\sqrt{2}}{24} & -\frac{1}{6}\end{pmatrix},
+\]
+so direct entrywise inspection confirms $\tr_0(X^{(0)})=0$ (and hence $\tr_i(X^{(i)})=0$ for $i=0,1,2$) and $X^{(0)}+X^{(1)}+X^{(2)} = \ketbra{W_3}{W_3} - \frac{I_8}{8}$.
 Because the six rank-$1$ projectors in $X^{(0)}$ are pairwise orthogonal,
 \[
 \frac{1}{2}\sum_{i=0}^2 \|X^{(i)}\|_1 \;=\; \frac{3}{2}\bigl(\alpha_0 + \alpha_3 + \beta_1^+ + \beta_1^- + \beta_2^+ + \beta_2^-\bigr) \;=\; \frac{3}{2}\left(\frac{11}{24}+\frac{\sqrt{33}}{24}\right) \;=\; \frac{11+\sqrt{33}}{16}.
@@ -447,7 +455,7 @@ Evaluating the dual functional gives
 
 \emph{Primal upper bound.}
 First construct a classical computational-basis transport $X_{\cl} = \rho_{\cl,n,d} - I/d^n = \sum_{i=1}^n X_{\cl}^{(i)}$: for each $x\in\mathbb{Z}_d^n$ and each maximizing symbol $a^*\in\arg\max_a\operatorname{count}_a(x)$ (averaged uniformly over ties so the flow is $\mathbb{Z}_d$- and $S_n$-symmetric), move mass $1/d^n$ from $\ket{x}$ to $\ket{a^*}^{\otimes n}$ by flipping the $n-\max_a\operatorname{count}_a(x)$ mismatching coordinates one site at a time in uniform random order.
-By symmetry, each corner $\ket{a}^{\otimes n}$ receives total mass $\frac{1}{d}-\frac{1}{d^n}$, no transport step ever removes mass from a corner, every $X_{\cl}^{(i)}$ is diagonal with $\tr_i(X_{\cl}^{(i)})=0$, and $\frac{1}{2}\sum_{i=1}^n\|X_{\cl}^{(i)}\|_1 = \frac{1}{d^n}\sum_x(n-\max_a\operatorname{count}_a(x)) = W_1(\rho_{\cl,n,d}, I/d^n)$.
+By symmetry, each corner $\ket{a}^{\otimes n}$ receives total mass $\frac{1}{d}-\frac{1}{d^n}$, no transport step ever removes mass from a corner, every $X_{\cl}^{(i)}$ is diagonal with $\tr_i(X_{\cl}^{(i)})=0$, and by the triangle inequality $\frac{1}{2}\sum_{i=1}^n\|X_{\cl}^{(i)}\|_1 \le \frac{1}{d^n}\sum_x(n-\max_a\operatorname{count}_a(x))$; combined with the $H_{\mathrm{maj}}$ dual lower bound, equality holds throughout and equals $W_1(\rho_{\cl,n,d}, I/d^n)$.
 In particular, by $S_n$- and $\mathbb{Z}_d$-symmetry, the restriction of $X_{\cl}^{(i)}$ to $\mathcal{S}$ is the positive scalar matrix $X_{\cl}^{(i)}|_{\mathcal{S}} = \frac{1}{n}\bigl(\frac{1}{d}-\frac{1}{d^n}\bigr)I_{\mathcal{S}}$, whose trace norm is $\frac{1}{n}\bigl(1-\frac{d}{d^n}\bigr)$.
 
 Now let $X_{\coh} := \ketbra{\GHZ_{n,d}}{\GHZ_{n,d}} - \rho_{\cl,n,d} = \frac{1}{d}\sum_{a\neq b}\ketbra{a\cdots a}{b\cdots b}$.
@@ -465,7 +473,7 @@ Its eigenvalues on $\mathcal{S}$ are $\frac{1}{n}(1-\frac{1}{d^n})>0$ (multiplic
 Summing $\frac{1}{2}\|Y^{(i)}\|_1$ over $i=1,\dots,n$ adds exactly $n\cdot\frac{1}{2}\cdot\frac{2(d-1)}{n d^n}=\frac{d-1}{d^n}$ to $W_1(\rho_{\cl,n,d}, I/d^n)$, matching the dual lower bound and proving~\eqref{eq:ghz-all-nd}.
 
 Finally, for $d=2$, write $\min(k,n-k)=\frac{n-|2k-n|}{2}$ and set $m:=\lfloor n/2\rfloor$.
-Using Pascal's identity $\binom{n}{k}=\binom{n-1}{k}+\binom{n-1}{k-1}$ (with $\binom{n-1}{-1}:=0$),
+Using Pascal's identity $\binom{n}{k}=\binom{n-1}{k}+\binom{n-1}{k-1}$ together with the absorption identity $k\binom{n}{k}=n\binom{n-1}{k-1}$ (with $\binom{n-1}{-1}:=0$),
 \[
 \frac{1}{2}\sum_{k=0}^n |2k-n|\binom{n}{k} \;=\; \sum_{k=0}^{m}(n-2k)\binom{n}{k} \;=\; n\sum_{k=0}^{m}\!\left(\binom{n-1}{k}-\binom{n-1}{k-1}\right) \;=\; n\binom{n-1}{m}.
 \]
@@ -509,7 +517,7 @@ Since $\|X\|_1 = 2\sqrt{1-|\braket{00}{\psi}|^2}=2\sqrt{q}$ and $\|D\otimes P_0\
 whence $W_1(\ket{\psi},\ket{00})\le q+\sqrt{q}$.
 
 \emph{Dual:} On $\operatorname{span}\{\ket{00},\ket{\phi_\perp}\}$, note that $X = \sqrt{q}\,U_{p_0}$ where $U_{p_0} := \begin{pmatrix}-\sqrt{q} & \sqrt{p_0}\\ \sqrt{p_0} & \sqrt{q}\end{pmatrix}$ satisfies $U_{p_0}^2 = I_2$.
-Define
+Define (using positional tensor order $I_d\otimes H^{(1)}$ and $H^{(2)}\otimes I_d$ on $\mathbb{C}^d\otimes\mathbb{C}^d$)
 \[
 H \;:=\; \frac{1}{2}(P_\perp\otimes P_\perp - P_0\otimes P_0) + \frac{1}{2}U_{p_0},\qquad H^{(1)} = H^{(2)} \;:=\; \frac{1}{2}(P_\perp - P_0).
 \]
@@ -781,9 +789,11 @@ Summing all singular values and exploiting the symmetry $k\leftrightarrow d-k$ t
 Dividing by $(d-1)\|Y_d\|_1 = 2(d-1)$ establishes~\eqref{eq:wh-clock}.
 \end{proof}
 
+Whereas De~Palma et~al.~\cite{DePalma2021} established tensorization of quantum $W_1$ contraction for single-site depolarizing noise, Theorem~\ref{thm:contraction}(b)--(c) identifies $\eta_{\cb}^{\tr}(\Phi_i)$ as the general stabilized upper bound for arbitrary product channels and proves that replacing it by unstabilized single-site contraction $\eta_{W_1}(\Phi_i)$ fails by an unbounded $\cot(\frac{\pi}{2d})$ factor under entanglement assistance.
+
 \begin{remark}[Connection to Fejes~T\'oth's chord-sum extremum]
 For any unitary $U\in\mathrm{U}(d)$ with $\tr(U)=0$ and eigenvalues $e^{i\theta_0},\dots,e^{i\theta_{d-1}}$, local unitary invariance of the partial-transpose trace norm implies that $Y_U := \ketbra{\Phi_d^+}{\Phi_d^+} - (U\otimes I_d)\ketbra{\Phi_d^+}{\Phi_d^+}(U^*\otimes I_d)$ satisfies $\|Y_U^{\Gamma_1}\|_1/\|Y_U\|_1 = \frac{1}{d}\sum_{0\le a<b<d}|e^{i\theta_a}-e^{i\theta_b}|$.
-By Fejes~T\'oth's classic theorem~\cite{FejesToth1956} on maximizing the sum of pairwise chord lengths of $d$ points on the unit circle, the regular $d$-gon (i.e., the Heisenberg clock unitary $Z_d$) uniquely achieves the maximum $\cot(\frac{\pi}{2d})$ among all traceless unitaries.
+By Fejes~T\'oth's classic theorem~\cite{FejesToth1956} on maximizing the sum of pairwise chord lengths of $d$ points on the unit circle, the regular $d$-gon (i.e., the Heisenberg clock unitary $Z_d$, uniquely up to global phase and unitary conjugation) achieves the maximum $\cot(\frac{\pi}{2d})$ among all traceless unitaries.
 \end{remark}
 
 \begin{corollary}[Sharp restricted partial-transpose trace-norm bound]\label{cor:pt-bound}
@@ -812,7 +822,7 @@ To eliminate algebraic and computational error, all finite-dimensional certifica
     \item exact polynomial certificates for $U_{p_0}^2=I_2$, the Cauchy--Schwarz dual block, the degree-$6$ PSD excess identity~\eqref{eq:deg6}, and the all-$d\ge 3$ $\mathbb{Z}[\sqrt{2}]$ fidelity--Wasserstein inversion identity of Corollary~\ref{cor:inversion};
     \item exact Werner--Holevo isotropic amplification ($\frac{d}{2}$), $d=3,4,5$ chord-sum separation $\cot(\frac{\pi}{2d})>\frac{d}{2}$, and $d=2$ sharpness of Corollary~\ref{cor:pt-bound}.
   \end{itemize}
-  \item \textbf{AST-audited zero-float SymPy matrix verification} (in \nolinkurl{scripts/verify_quantum_wasserstein_qec.py}, 6/6 \texttt{pytest} tests, strictly zero float literals and zero NumPy/SciPy imports): verifies the full exact $16\times 16$ ($[[4,2,2]]$) and $32\times 32$ ($[[5,1,3]]$) primal--dual $W_1$ certificates, all seven connected graph states on $n\le 5$ qubits, the $81$-syndrome $\mathbb{F}_3$-stabilizer computation for $\AME(4,3)$, the full $8\times 8$ exact $\mathbb{Q}(\sqrt{33})$ primal and dual matrices for $\ket{W_3}$, exact $\GHZ_{n,d}$ dual operators for $(d,n)\in\{(2,2),(2,3),(2,4),(3,2)\}$, symbolic $d=2,3$ primal--dual matrices for Theorem~\ref{thm:schmidt}, and exact $d^2\times d^2$ ($d=2,3,4$) Werner--Holevo isotropic and Heisenberg-clock matrix partial transposes.
+  \item \textbf{AST-audited zero-float SymPy matrix verification} (in \nolinkurl{scripts/verify_quantum_wasserstein_qec.py}, 6/6 \texttt{pytest} tests, strictly zero float literals and zero NumPy/SciPy imports): verifies the full exact $16\times 16$ ($[[4,2,2]]$) and $32\times 32$ ($[[5,1,3]]$) primal--dual $W_1$ certificates, all seven connected graph states on $n\le 5$ qubits, the $81$-syndrome $\mathbb{F}_3$-stabilizer computation for $\AME(4,3)$, the full $8\times 8$ exact $\mathbb{Q}(\sqrt{33})$ primal and dual matrices for $\ket{W_3}$ (including pairwise orthogonality of all six rank-$1$ projectors), exact $\GHZ_{n,d}$ dual operators for $(d,n)\in\{(2,2),(2,3),(2,4),(3,2)\}$, exact primal--dual matrices for Theorem~\ref{thm:schmidt} in both $d=2$ (symbolic $4\times 4$) and $d=3$ (symbolic $9\times 9$ dual plus exact $9\times 9$ primal--dual matrices at symmetric and asymmetric rational Schmidt weights), and exact $d^2\times d^2$ ($d=2,3,4$) Werner--Holevo isotropic and Heisenberg-clock matrix partial transposes.
 \end{enumerate}
 
 \emph{Honest scope boundary.}

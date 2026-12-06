@@ -1,4 +1,4 @@
-"""Zero-float exact symbolic verification for Cycle #41:
+"""Zero-float exact symbolic verification for:
 Exact Quantum Wasserstein-1 Geometry: Error-Correcting Code Distance Laws,
 Stabilizer Krylov Equalities, Schmidt-Entanglement Formulas, and
 Entanglement-Assisted Channel Contraction.
@@ -125,8 +125,8 @@ def exact_trace_norm(mat: sp.Matrix) -> sp.Expr:
     return sp.simplify(total)
 
 
-def verify_theorem_2_1_qec_codes() -> Dict[str, object]:
-    """Verify Theorem 2.1 on [[4,2,2]] (even delta=2) and [[5,1,3]] (odd delta=3):
+def verify_theorem_2_2_qec_codes() -> Dict[str, object]:
+    """Verify Theorem 2.2 on [[4,2,2]] (even delta=2) and [[5,1,3]] (odd delta=3):
     exact primal-dual W1 equality W1(|0_L>, |1_L>) = delta, plus exact error-ball
     projector monotonicity Q_r <= A_r^(i) <= Q_{r+1} and orthogonality.
     """
@@ -528,7 +528,14 @@ def verify_theorem_3_1_krylov_stabilizer_and_w3() -> Dict[str, object]:
     P02 = perm8((2, 1, 0))
     Xsum = sp.simplify(X0 + P01 * X0 * P01.T + P02 * X0 * P02.T)
     assert sp.simplify(Xsum - Target_w3) == sp.zeros(8, 8)
-    # Because the 6 rank-1 terms of X0 are mutually orthogonal with positive weights:
+    # Explicitly assert strict positivity of all 6 weights and pairwise orthogonality of all 6 projectors!
+    assert sp.simplify(bp2) > 0
+    projs_w3 = [e000 * e000.T, W3 * W3.T, u1m * u1m.T, P2p_8, P2m_8, e7 * e7.T]
+    for idx_a in range(6):
+        assert sp.simplify(projs_w3[idx_a] * projs_w3[idx_a] - projs_w3[idx_a]) == sp.zeros(8, 8)
+        assert sp.simplify(projs_w3[idx_a].trace() - sp.Integer(1)) == 0
+        for idx_b in range(idx_a + 1, 6):
+            assert sp.simplify(projs_w3[idx_a] * projs_w3[idx_b]) == sp.zeros(8, 8)
     primal_w3 = sp.simplify(_rat(3, 2) * (al0 + al3 + bp1 + bm1 + bp2 + bm2))
     assert sp.simplify(primal_w3 - exact_w3) == 0
 
@@ -540,7 +547,8 @@ def verify_theorem_3_1_krylov_stabilizer_and_w3() -> Dict[str, object]:
 
 
 def verify_theorem_4_1_ghz_coherence() -> Dict[str, sp.Rational]:
-    """Verify Theorem 4.1 primal = dual on GHZ_{n,d} for (d,n) in {(2,2),(2,3),(2,4),(3,2),(3,3)}."""
+    """Verify Theorem 4.1 exact dual operators H and closed-form values on GHZ_{n,d}
+    for (d,n) in {(2,2), (2,3), (2,4), (3,2)}, plus exact corner-block primal surplus."""
     results: Dict[str, sp.Rational] = {}
     for d, n in [(2, 2), (2, 3), (2, 4), (3, 2)]:
         N = d**n
@@ -591,14 +599,14 @@ def verify_theorem_4_1_ghz_coherence() -> Dict[str, sp.Rational]:
 
 def verify_theorem_5_1_schmidt_geometry() -> Dict[str, object]:
     """Verify Theorem 5.1(a), Theorem 5.1(b), and Corollary 5.2 (Fidelity-W1 inversion)
-    symbolically for d = 2 and d = 3 with exact primal = dual matrices.
+    with exact primal = dual matrices for both d = 2 (symbolic) and d = 3 (symbolic dual
+    + exact 9x9 primal-dual instances at symmetric and asymmetric rational Schmidt weights).
     """
-    # --- Part A: Theorem 5.1(a) W1(|psi>, |00>) = (1 - p) + sqrt(1 - p) on d = 3 ---
-    p, p1 = sp.symbols("p p1", positive=True)
-    # Test symbolically with p0 = p, p1, p2 = 1 - p - p1 (assume 1 - p > p1 > 0)
-    # Use exact rational test points + symbolic d=2 check for fast exact eigenvalue simplification
-    q = sp.Symbol("q", positive=True)  # q = 1 - p
-    # Symbolic d = 2: |psi> = sqrt(1-q)|00> + sqrt(q)|11>
+    # --- Part A: Theorem 5.1(a) W1(|psi>, |00>) = (1 - p0) + sqrt(1 - p0) ---
+    # 1. Symbolic d = 2 (4x4 primal = dual)
+    q = sp.Symbol("q", positive=True)  # q = 1 - p0 in (0, 1)
+    # Parameterize p0 = 1 - q with 0 < q < 1 using t = sqrt(1 - q) > 0? Keep q in (0,1)
+    # and check trace norm explicitly via orthogonal block decomposition!
     psi2 = sp.Matrix([sp.sqrt(1 - q), 0, 0, sp.sqrt(q)])
     e00_2 = sp.Matrix([1, 0, 0, 0])
     X2 = psi2 * psi2.T - e00_2 * e00_2.T
@@ -610,6 +618,12 @@ def verify_theorem_5_1_schmidt_geometry() -> Dict[str, object]:
     assert sp.simplify(partial_trace(X1_a, [2, 2], 0)) == sp.zeros(2, 2)
     assert sp.simplify(partial_trace(X2_a, [2, 2], 1)) == sp.zeros(2, 2)
     assert sp.simplify(X1_a + X2_a - X2) == sp.zeros(4, 4)
+    # Exact eigenvalues of X1_a: +-sqrt(q)/2 on span{|00>,|11>}, +q/2 on |10>, -q/2 on |01>
+    assert sp.simplify(X1_a[1, 1] + q * _rat(1, 2)) == 0
+    assert sp.simplify(X1_a[2, 2] - q * _rat(1, 2)) == 0
+    B_x1 = sp.Matrix([[X1_a[0, 0], X1_a[0, 3]], [X1_a[3, 0], X1_a[3, 3]]])
+    assert sp.simplify(B_x1 * B_x1 - q * _rat(1, 4) * sp.eye(2)) == sp.zeros(2, 2)
+    # Hence ||X1_a||_1 = 2*(sqrt(q)/2) + 2*(q/2) = q + sqrt(q) (and identical for X2_a)!
 
     # Dual for d = 2: H = (1/2)(P1 x P1 - P0 x P0) + (1/2) U_p
     H_a = sp.Matrix([
@@ -625,6 +639,39 @@ def verify_theorem_5_1_schmidt_geometry() -> Dict[str, object]:
     assert sp.simplify(diff2_a * diff2_a - _rat(1, 4) * sp.eye(4)) == sp.zeros(4, 4)
     dual_a = sp.simplify((H_a * X2).trace())
     assert sp.simplify(dual_a - (q + sp.sqrt(q))) == 0
+
+    # 2. Exact 9x9 (d = 3) primal = dual check for Theorem 5.1(a) at asymmetric (1/4, 1/3, 5/12)
+    p0_3a, p1_3a, p2_3a = _rat(1, 4), _rat(1, 3), _rat(5, 12)
+    q_3a = sp.Integer(1) - p0_3a  # 3/4
+    psi3_a = sp.Matrix([sp.sqrt(p0_3a), 0, 0, 0, sp.sqrt(p1_3a), 0, 0, 0, sp.sqrt(p2_3a)])
+    e00_3 = sp.zeros(9, 1)
+    e00_3[0] = sp.Integer(1)
+    X3_a = psi3_a * psi3_a.T - e00_3 * e00_3.T
+    P0_3 = sp.diag(1, 0, 0)
+    Pperp_3 = sp.diag(0, 1, 1)
+    D3_a = sp.diag(0, p1_3a, p2_3a)
+    X1_3a = _rat(1, 2) * (X3_a + sp.kronecker_product(D3_a, P0_3) - sp.kronecker_product(P0_3, D3_a))
+    X2_3a = _rat(1, 2) * (X3_a + sp.kronecker_product(P0_3, D3_a) - sp.kronecker_product(D3_a, P0_3))
+    assert sp.simplify(partial_trace(X1_3a, [3, 3], 0)) == sp.zeros(3, 3)
+    assert sp.simplify(partial_trace(X2_3a, [3, 3], 1)) == sp.zeros(3, 3)
+    assert sp.simplify(X1_3a + X2_3a - X3_a) == sp.zeros(9, 9)
+    primal_3a = sp.simplify(_rat(1, 2) * (exact_trace_norm(X1_3a) + exact_trace_norm(X2_3a)))
+    assert sp.simplify(primal_3a - (q_3a + sp.sqrt(q_3a))) == 0
+
+    phi_perp_3a = sp.Matrix([0, 0, 0, 0, sp.sqrt(p1_3a / q_3a), 0, 0, 0, sp.sqrt(p2_3a / q_3a)])
+    Up_3a = (
+        -sp.sqrt(q_3a) * (e00_3 * e00_3.T)
+        + sp.sqrt(q_3a) * (phi_perp_3a * phi_perp_3a.T)
+        + sp.sqrt(p0_3a) * (e00_3 * phi_perp_3a.T + phi_perp_3a * e00_3.T)
+    )
+    H_3a = _rat(1, 2) * (sp.kronecker_product(Pperp_3, Pperp_3) - sp.kronecker_product(P0_3, P0_3)) + _rat(1, 2) * Up_3a
+    H1_3a = _rat(1, 2) * (Pperp_3 - P0_3)
+    d1_3a = sp.simplify(H_3a - sp.kronecker_product(sp.eye(3), H1_3a))
+    d2_3a = sp.simplify(H_3a - sp.kronecker_product(H1_3a, sp.eye(3)))
+    for ev in list(d1_3a.eigenvals().keys()) + list(d2_3a.eigenvals().keys()):
+        assert sp.simplify(_rat(1, 2) - sp.Abs(sp.simplify(ev))) >= 0
+    dual_3a = sp.simplify((H_3a * X3_a).trace())
+    assert sp.simplify(dual_3a - primal_3a) == 0
 
     # --- Part B: Theorem 5.1(b) all-d W1(|psi>, |01>) = 2 - (3/2)(p0+p1) + sqrt((p0+p1)^2/4 + p0*p1) ---
     # Exact symbolic 9x9 (d = 3) dual witness verification!
@@ -683,23 +730,71 @@ def verify_theorem_5_1_schmidt_geometry() -> Dict[str, object]:
     )
     assert poly_diff == sp.Integer(4) * p0_s**3 * p1_s**3
 
-    # Concrete d = 3 maximally entangled |Phi_3+> vs |01> primal matrix check:
-    # p0 = p1 = p2 = 1/3 -> W1 = (3 + sqrt(2))/3 < (2 + sqrt(6))/3 = W1(|Phi_3+>, |00>)!
+    # Exact 9x9 (d = 3) primal matrix construction & verification for Theorem 5.1(b)
+    # at BOTH maximally entangled (1/3, 1/3, 1/3) and asymmetric (1/4, 1/3, 5/12)!
+    e00_9 = sp.zeros(9, 1); e00_9[0] = sp.Integer(1)
+    e01_9 = sp.zeros(9, 1); e01_9[1] = sp.Integer(1)
+    e02_9 = sp.zeros(9, 1); e02_9[2] = sp.Integer(1)
+    e11_9 = sp.zeros(9, 1); e11_9[4] = sp.Integer(1)
+    e21_9 = sp.zeros(9, 1); e21_9[7] = sp.Integer(1)
+    e22_9 = sp.zeros(9, 1); e22_9[8] = sp.Integer(1)
+    for pv0, pv1, pv2 in [(_rat(1, 3), _rat(1, 3), _rat(1, 3)), (_rat(1, 4), _rat(1, 3), _rat(5, 12))]:
+        sv = pv0 + pv1
+        rv = sp.sqrt(sv**2 * _rat(1, 4) + pv0 * pv1)
+        cv = sv / (sp.Integer(2) * rv)
+        spm = sp.sqrt((sp.Integer(1) - cv) * _rat(1, 2))
+        spp = sp.sqrt((sp.Integer(1) + cv) * _rat(1, 2))
+        v1p = spm * e00_9 + spp * e11_9
+        v1m = spp * e00_9 - spm * e11_9
+        v2p = spp * e00_9 + spm * e11_9
+        v2m = -spm * e00_9 + spp * e11_9
+        A11v = pv1 * (rv / sv + _rat(1, 2))
+        m1v = pv1 * (rv / sv - _rat(1, 2))
+        B11v = pv0 * (rv / sv + _rat(1, 2))
+        m2v = pv0 * (rv / sv - _rat(1, 2))
+        A12v = sp.sqrt(pv2) * (spp * sp.sqrt(pv1) - spm * sp.sqrt(pv0)) / cv
+        B12v = sp.sqrt(pv2) * (spp * sp.sqrt(pv0) - spm * sp.sqrt(pv1)) / cv
+        A22v = sp.simplify(A12v**2 / A11v)
+        B22v = sp.simplify(B12v**2 / B11v)
+        Delta2v = sp.simplify(pv2 - A22v - B22v)
+        assert sp.simplify(Delta2v) > 0
+        q1v = sp.simplify(A22v + Delta2v * _rat(1, 2))
+        q2v = sp.simplify(B22v + Delta2v * _rat(1, 2))
+        P1v = A11v * (v1p * v1p.T) + A12v * (v1p * e22_9.T + e22_9 * v1p.T) + q1v * (e22_9 * e22_9.T)
+        P2v = B11v * (v2p * v2p.T) + B12v * (v2p * e22_9.T + e22_9 * v2p.T) + q2v * (e22_9 * e22_9.T)
+        # Check P1v and P2v are strictly PSD (2x2 determinants > 0 and traces > 0)
+        assert sp.simplify(A11v * q1v - A12v**2) > 0
+        assert sp.simplify(B11v * q2v - B12v**2) > 0
+        X1v = P1v - m1v * (v1m * v1m.T) - (pv1 + q2v) * (e01_9 * e01_9.T) + q2v * (e21_9 * e21_9.T) - q1v * (e02_9 * e02_9.T)
+        X2v = P2v - m2v * (v2m * v2m.T) - (pv0 + q1v) * (e01_9 * e01_9.T) + q1v * (e02_9 * e02_9.T) - q2v * (e21_9 * e21_9.T)
+        psiv = sp.sqrt(pv0) * e00_9 + sp.sqrt(pv1) * e11_9 + sp.sqrt(pv2) * e22_9
+        Xv = psiv * psiv.T - e01_9 * e01_9.T
+        assert sp.simplify(X1v + X2v - Xv) == sp.zeros(9, 9)
+        assert sp.simplify(partial_trace(X1v, [3, 3], 0)) == sp.zeros(3, 3)
+        assert sp.simplify(partial_trace(X2v, [3, 3], 1)) == sp.zeros(3, 3)
+        # Positive and negative blocks of X1v (and X2v) are mutually orthogonal; check trace norm!
+        nrm1v = sp.simplify((A11v + q1v) + q2v + m1v + (pv1 + q2v) + q1v)
+        nrm2v = sp.simplify((B11v + q2v) + q1v + m2v + (pv0 + q1v) + q2v)
+        primal_bv = sp.simplify((nrm1v + nrm2v) * _rat(1, 2))
+        target_bv = sp.simplify(target_b.subs({p0_s: pv0, p1_s: pv1}))
+        assert sp.simplify(primal_bv - target_bv) == 0
+
+    # Concrete d = 3 maximally entangled |Phi_3+> vs |01> vs |00> Fidelity-W1 inversion check:
     phi3_01 = sp.simplify(target_b.subs({p0_s: _rat(1, 3), p1_s: _rat(1, 3)}))
     phi3_00 = _rat(2, 3) + sp.sqrt(_rat(2, 3))
     assert sp.simplify(phi3_01 - (sp.Integer(1) + sp.sqrt(2) * _rat(1, 3))) == 0
     assert sp.simplify(phi3_00 - phi3_01) > 0
 
     return {
-        "thm5a_symbolic_verified": True,
-        "thm5b_symbolic_verified": True,
+        "thm5a_d2_d3_primal_dual_verified": True,
+        "thm5b_d3_primal_dual_verified": True,
         "phi3_01": phi3_01,
         "phi3_00": phi3_00,
     }
 
 
 def verify_theorem_6_1_werner_holevo() -> Dict[str, Dict[str, sp.Expr]]:
-    """Verify Theorem 6.1(c)-(d) on exact d^2 x d^2 matrices for d = 2, 3, 4:
+    """Verify Theorem 6.1(c) and Corollary 6.3 on exact d^2 x d^2 matrices for d = 2, 3, 4:
     both isotropic X_d (ratio d/2) and Heisenberg-clock Bell pair Y_d (ratio cot(pi/(2d))).
     """
     out: Dict[str, Dict[str, sp.Expr]] = {}
@@ -788,13 +883,13 @@ def audit_zero_float_ast(paths: Sequence[Path]) -> str:
 def main() -> None:
     this_file = Path(inspect.getfile(audit_zero_float_ast)).resolve()
     status = audit_zero_float_ast([this_file])
-    r2 = verify_theorem_2_1_qec_codes()
+    r2 = verify_theorem_2_2_qec_codes()
     r3 = verify_theorem_3_1_krylov_stabilizer_and_w3()
     r4 = verify_theorem_4_1_ghz_coherence()
     r5 = verify_theorem_5_1_schmidt_geometry()
     r6 = verify_theorem_6_1_werner_holevo()
     print(f"AST Audit: {status}")
-    print(f"Theorem 2.1 (QEC codes): {r2}")
+    print(f"Theorem 2.2 (QEC codes): {r2}")
     print(f"Theorem 3.1 (Krylov/Stabilizer/AME43/W3): {r3}")
     print(f"Theorem 4.1 (GHZ coherence surplus): {r4}")
     print(f"Theorem 5.1 (Schmidt-to-product & inversion): {r5}")

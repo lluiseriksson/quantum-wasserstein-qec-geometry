@@ -1,4 +1,4 @@
-"""Zero-float pytest suite for Cycle #41: Quantum Wasserstein-1 Geometry."""
+"""Zero-float pytest suite for Exact Quantum Wasserstein-1 Geometry."""
 
 from pathlib import Path
 import sys
@@ -18,8 +18,8 @@ def test_zero_float_ast_clean() -> None:
     assert vq.audit_zero_float_ast(files) == "ZERO_FLOAT_AST_CLEAN"
 
 
-def test_theorem_2_1_qec_distance_law() -> None:
-    res = vq.verify_theorem_2_1_qec_codes()
+def test_theorem_2_2_qec_distance_law() -> None:
+    res = vq.verify_theorem_2_2_qec_codes()
     assert res["422_dual"] == sp.Integer(2)
     assert res["422_primal"] == sp.Integer(2)
     assert res["513_dual"] == sp.Integer(3)
@@ -44,8 +44,8 @@ def test_theorem_4_1_ghz_coherence_surplus() -> None:
 
 def test_theorem_5_1_schmidt_geometry_and_inversion() -> None:
     res = vq.verify_theorem_5_1_schmidt_geometry()
-    assert res["thm5a_symbolic_verified"] is True
-    assert res["thm5b_symbolic_verified"] is True
+    assert res["thm5a_d2_d3_primal_dual_verified"] is True
+    assert res["thm5b_d3_primal_dual_verified"] is True
     assert sp.simplify(res["phi3_00"] - res["phi3_01"]) > 0
 
 

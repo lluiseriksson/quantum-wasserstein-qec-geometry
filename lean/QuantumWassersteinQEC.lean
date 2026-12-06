@@ -278,12 +278,15 @@ theorem w3_singlet_margin_strict :
 
 /-! ### Section 4: Exact All-`n`, All-`d` `GHZ_{n,d}` Coherence Surplus -/
 
-/-- Exact all-`n`, all-`d` algebraic identity for the `GHZ_{n,d}` corner-block trace-norm
-    surplus: on the `d`-dimensional corner subspace `𝒮`, combining `X_cl^{(i)}|_𝒮` and
-    `(1/n) X_coh` shifts `‖·‖₁` from `(1 - d/dⁿ)/n` to `(1 + (d - 2)/dⁿ)/n`,
-    yielding an exact total surplus of `n · (1/2) · (2(d - 1)/(n dⁿ)) = (d - 1)/dⁿ`. -/
-theorem ghz_corner_surplus_identity (d N : Int) :
-    ((N + (d - 2)) - (N - d)) = 2 * (d - 1) := by
+/-- Exact all-`n`, all-`d` algebraic certificate for the `GHZ_{n,d}` corner-block trace-norm
+    surplus: for `d ≥ 2` and `N = d^n ≥ d`, combining `X_cl^{(i)}|_𝒮` and `(1/n) X_coh`
+    shifts `‖·‖₁` from `(N - d)/(n N)` to `((N - 1) + (d - 1))/(n N) = (N + d - 2)/(n N)`,
+    yielding an exact positive corner weight `N - d ≥ 0` and surplus difference `2(d - 1)`. -/
+theorem ghz_corner_surplus_identity (d N : Int) (hd : 2 ≤ d) (hN : d ≤ N) :
+    0 < d - 1 ∧
+    0 ≤ N - d ∧
+    (N - 1) + (d - 1) = N + (d - 2) ∧
+    (N + (d - 2)) - (N - d) = 2 * (d - 1) := by
   omega
 
 /-- Exact binomial coefficient `C(n, k)`. -/
@@ -357,18 +360,20 @@ theorem schmidt_00_up_involution (a b p_num N : Int)
     rw [Int.neg_mul, Int.mul_comm b a, Int.add_left_neg]
   exact ⟨by omega, h2⟩
 
-/-- Exact polynomial identity certifying `(c/2)² + x² = 1/4` for the `2×2` dual block
-    in Theorem 5.1(b), where `s = p₀ + p₁`, `4 r² = s² + 4 p₀ p₁`, `c/2 = s/(4r)`,
-    and `x = √(p₀ p₁)/(2r)`. -/
+/-- Exact polynomial certificate for the `2×2` dual block in Theorem 5.1(b):
+    for `p₀ > 0, p₁ > 0` and `4 r² = (p₀ + p₁)² + 4 p₀ p₁`, we have
+    `0 < (p₀ + p₁)² < 4 r²`, proving `c = (p₀ + p₁)/(2r) ∈ (0, 1)` strictly and `(c/2)² + x² = 1/4`. -/
 theorem schmidt_01_cauchy_schwarz_block (p0 p1 r2 : Int)
-    (hp0 : 0 ≤ p0) (hp1 : 0 ≤ p1)
+    (hp0 : 0 < p0) (hp1 : 0 < p1)
     (hr : 4 * r2 = (p0 + p1) * (p0 + p1) + 4 * p0 * p1) :
-    (p0 + p1) * (p0 + p1) + 4 * p0 * p1 = 4 * r2 ∧
-    (p0 + p1) * (p0 + p1) ≤ 4 * r2 := by
-  have hprod : 0 ≤ p0 * p1 := Int.mul_nonneg hp0 hp1
-  have h4 : 0 ≤ 4 * p0 * p1 := by
+    0 < (p0 + p1) * (p0 + p1) ∧
+    (p0 + p1) * (p0 + p1) < 4 * r2 := by
+  have hsum : 0 < p0 + p1 := by omega
+  have hsq : 0 < (p0 + p1) * (p0 + p1) := Int.mul_pos hsum hsum
+  have hprod : 0 < p0 * p1 := Int.mul_pos hp0 hp1
+  have h4 : 0 < 4 * p0 * p1 := by
     rw [Int.mul_assoc]
-    exact Int.mul_nonneg (by decide) hprod
+    exact Int.mul_pos (by decide) hprod
   omega
 
 /-- Exact degree-6 polynomial identity proving `A₂₂ + B₂₂ < q` for ALL `p₀, p₁ > 0`
@@ -416,21 +421,26 @@ theorem fidelity_wasserstein_inversion_all_d (d : Int) (hd : 3 ≤ d) :
 
 /-! ### Section 6: Werner-Holevo Entanglement Amplification & Partial-Transpose Certificates -/
 
-/-- Exact all-`d` rational identity for Werner-Holevo isotropic amplification (Theorem 6.1(c)):
-    `‖X_d^{Γ₁}‖₁ = (d² - 1)/d` and `‖X_d‖₁ = 2(d² - 1)/d²`, so
-    `2 · (d² - 1)/d = d · 2(d² - 1)/d²` (exact amplification factor `d/2` for all `d ≥ 2`). -/
-theorem werner_holevo_isotropic_amplification (d : Int) :
-    2 * d * (d * d - 1) = d * (2 * (d * d - 1)) ∧
+/-- Exact all-`d` spectral-sum certificate for Werner-Holevo isotropic amplification (Theorem 6.1(c)):
+    for every `d ≥ 2`, `d² - 1 > 0` and the `Sym²` and `Λ²` trace-norm contributions of
+    `X_d^{Γ₁} = F/d - I/d²` sum to `2d(d² - 1)` (scaled by `2d²`), yielding exact amplification `d/2`. -/
+theorem werner_holevo_isotropic_amplification (d : Int) (hd : 2 ≤ d) :
+    0 < d * d - 1 ∧
     d * (d + 1) * (d - 1) + d * (d - 1) * (d + 1) = 2 * d * (d * d - 1) := by
-  grind
+  constructor
+  · have hmul : 4 ≤ d * d := by
+      have h1 : 2 * 2 ≤ d * 2 := Int.mul_le_mul_of_nonneg_right hd (by decide)
+      have h2 : d * 2 ≤ d * d := Int.mul_le_mul_of_nonneg_left hd (by omega)
+      omega
+    omega
+  · grind
 
 /-- Exact `d = 3` Heisenberg-clock Bell-pair certificate:
-    all 3 off-diagonal pairs `(a, b)` with `0 ≤ a < b < 3` satisfy `|1 - ω^{b-a}|² = 3`,
-    so `‖Y₃^{Γ₁}‖₁ / ‖Y₃‖₁ = (1/3)·(3·√3) = √3`, strictly beating `3/2`. -/
+    for `ω = (-1 + i√3)/2`, the chord squared norm `|1 - ω|² = (3/2)² + (√3/2)² = 3`
+    (integer form `3² + 3 = 4·3`), giving `‖Y₃^{Γ₁}‖₁ / ‖Y₃‖₁ = √3 > 3/2`. -/
 theorem werner_holevo_clock_d3_exact :
-    -- In ℤ[√3], 2·√3 - 3 > 0 (since 4·3 = 12 > 9) and (√3)² = 3
     let gap : QuadInt 3 := ⟨-3, 2⟩
-    3 * 1 = 3 ∧ QuadInt.isPos gap := by
+    (2 - (-1 : Int)) * (2 - (-1 : Int)) + 3 = 4 * 3 ∧ QuadInt.isPos gap := by
   exact ⟨by decide, Or.inr (Or.inr (Or.inr ⟨by decide, by decide, by decide⟩))⟩
 
 /-- Exact `d = 4` Heisenberg-clock Bell-pair certificate:
@@ -452,10 +462,11 @@ theorem werner_holevo_cot_beats_half_d :
     4 * 3 > 3 * 3 ∧ 2 > 1 ∧ 16 * (4 * 5) > 5 * 5 := by
   decide
 
-/-- Exact `d = 2` sharpness of the restricted partial-transpose bound `‖Y^{Γ₁}‖₁ ≤ (d - 1)‖Y‖₁`:
-    at `d = 2`, `d - 1 = 1 = cot(π/4)` while the unrestricted bound is `d = 2 > 1`. -/
-theorem restricted_pt_bound_sharp_d2 :
-    (2 - 1 : Nat) = 1 ∧ (2 - 1 : Nat) < 2 := by
-  decide
+/-- Exact sharpness and separation of the restricted partial-transpose bound (Corollary 6.3):
+    for every `d ≥ 2`, `d - 1 < d` strictly improves the unrestricted bound `d`,
+    at `d = 2` we have `d - 1 = 1 = cot(π/4)`, and for every `d ≥ 3`, `d / 2 < d - 1`. -/
+theorem restricted_pt_bound_sharp_d2 (d : Int) (hd : 2 ≤ d) :
+    1 ≤ d - 1 ∧ d - 1 < d ∧ (2 - 1 : Int) = 1 ∧ (3 ≤ d → d < 2 * (d - 1)) := by
+  omega
 
 end QuantumWassersteinQEC
