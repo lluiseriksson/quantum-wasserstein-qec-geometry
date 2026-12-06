@@ -1,0 +1,32 @@
+import QuantumWassersteinQEC
+
+/-!
+  AuditAxioms.lean
+  Audits 100% (24 / 24) of exported theorems in QuantumWassersteinQEC.lean
+  to guarantee core axioms only (zero `sorryAx`, zero custom axioms).
+-/
+
+#print axioms QuantumWassersteinQEC.telescoping_odd_distance_bound
+#print axioms QuantumWassersteinQEC.telescoping_even_distance_bound
+#print axioms QuantumWassersteinQEC.even_distance_same_site_weight_lt
+#print axioms QuantumWassersteinQEC.code_422_stabilizer_commutativity
+#print axioms QuantumWassersteinQEC.code_513_stabilizer_distance_three
+#print axioms QuantumWassersteinQEC.noisy_memory_separation_bound
+#print axioms QuantumWassersteinQEC.hamming_ball_n5_d2_exact
+#print axioms QuantumWassersteinQEC.hamming_ball_ame43_exact
+#print axioms QuantumWassersteinQEC.code_513_krylov_syndrome_exact
+#print axioms QuantumWassersteinQEC.w3_b2_involution_exact
+#print axioms QuantumWassersteinQEC.w3_primal_dual_exact_match
+#print axioms QuantumWassersteinQEC.w3_singlet_margin_strict
+#print axioms QuantumWassersteinQEC.ghz_corner_surplus_identity
+#print axioms QuantumWassersteinQEC.ghz_qubit_closed_form_table
+#print axioms QuantumWassersteinQEC.ghz_qutrit_n2_n3_exact
+#print axioms QuantumWassersteinQEC.schmidt_00_up_involution
+#print axioms QuantumWassersteinQEC.schmidt_01_cauchy_schwarz_block
+#print axioms QuantumWassersteinQEC.schmidt_01_psd_excess_positivity
+#print axioms QuantumWassersteinQEC.fidelity_wasserstein_inversion_all_d
+#print axioms QuantumWassersteinQEC.werner_holevo_isotropic_amplification
+#print axioms QuantumWassersteinQEC.werner_holevo_clock_d3_exact
+#print axioms QuantumWassersteinQEC.werner_holevo_clock_d4_exact
+#print axioms QuantumWassersteinQEC.werner_holevo_cot_beats_half_d
+#print axioms QuantumWassersteinQEC.restricted_pt_bound_sharp_d2

@@ -1,0 +1,41 @@
+name: CI Verification (Lean 4.36.0 + Zero-Float SymPy)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4.36.0 library and audit 100% of theorems
+        working-directory: lean
+        run: |
+          lake build QuantumWassersteinQEC
+          lake env lean AuditAxioms.lean 2>&1 | tee audit_out.txt
+          ! grep -i "sorryAx" audit_out.txt
+          THEOREM_COUNT=$(grep -c '^theorem ' QuantumWassersteinQEC.lean)
+          AUDIT_COUNT=$(grep -c '^#print axioms ' AuditAxioms.lean)
+          echo "Theorems: $THEOREM_COUNT, Audited: $AUDIT_COUNT"
+          test "$THEOREM_COUNT" -eq "$AUDIT_COUNT"
+
+  sympy-zero-float:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install SymPy and pytest
+        run: pip install sympy pytest
+      - name: Run zero-float verification script and pytest suite
+        run: |
+          python scripts/verify_quantum_wasserstein_qec.py
+          pytest -v tests/test_quantum_wasserstein_qec.py
